@@ -19,6 +19,18 @@ export function printLogo(): void {
   console.log()
 }
 
+export function printDeprecationWarning(): void {
+  if (isTTY) {
+    p.log.warn(
+      `${c.yellow('skills-npm is deprecated')} and has been merged into the skills CLI as ${c.cyan('skills sync')}.\n`
+      + `Run ${c.cyan('npx skills-npm migrate')} to switch your project over.`,
+    )
+  }
+  else {
+    console.warn('Warning: skills-npm is deprecated and has been merged into the skills CLI as `skills sync`. Run `npx skills-npm migrate` to switch your project over.')
+  }
+}
+
 function formatPackageMeta(packageName: string, packageVersion?: string): string {
   return packageVersion ? `${packageName}@${packageVersion}` : packageName
 }
@@ -229,8 +241,8 @@ export function printMigrateResults(result: MigrateResult, options: ResolvedOpti
     ...result.lockRemoved ? [`${dry}Removed skills-npm-lock.json`] : [],
   ]
   const warnings = [
-    ...result.droppedFlags.map(flag => `Dropped ${c.yellow(flag)}: skills experimental_sync has no equivalent`),
-    ...result.configFiles.map(file => `${c.yellow(file)} is not read by skills experimental_sync; move its options to flags in the "prepare" script and delete it`),
+    ...result.droppedFlags.map(flag => `Dropped ${c.yellow(flag)}: skills sync has no equivalent`),
+    ...result.configFiles.map(file => `${c.yellow(file)} is not read by skills sync; move its options to flags in the "prepare" script and delete it`),
   ]
   const next = changes.length > 0
     ? 'Reinstall dependencies to fetch skills and run the new "prepare" script'

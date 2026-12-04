@@ -8,13 +8,13 @@ import { migrateCatalog, migrateProject, migrateScript } from '../src/migrate'
 
 describe('migrateScript', () => {
   it('replaces skills-npm with a non-interactive sync', () => {
-    expect(migrateScript('skills-npm').script).toBe('skills experimental_sync -y')
+    expect(migrateScript('skills-npm').script).toBe('skills sync -y')
   })
 
   it('leaves surrounding commands and spacing untouched', () => {
     expect(migrateScript('git config core.hooksPath .githooks && simple-git-hooks && skills-npm').script)
-      .toBe('git config core.hooksPath .githooks && simple-git-hooks && skills experimental_sync -y')
-    expect(migrateScript('husky&&  skills-npm  && echo ok').script).toBe('husky&&  skills experimental_sync -y  && echo ok')
+      .toBe('git config core.hooksPath .githooks && simple-git-hooks && skills sync -y')
+    expect(migrateScript('husky&&  skills-npm  && echo ok').script).toBe('husky&&  skills sync -y  && echo ok')
   })
 
   it('does not touch scripts without skills-npm', () => {
@@ -23,12 +23,12 @@ describe('migrateScript', () => {
 
   it('translates flags to their sync spelling', () => {
     expect(migrateScript('skills-npm --yes --agents cursor,claude-code --include=@acme/*,foo -r --no-remote').script)
-      .toBe('skills experimental_sync -y -a cursor claude-code --include @acme/* foo -r --no-remote')
+      .toBe('skills sync -y -a cursor claude-code --include @acme/* foo -r --no-remote')
   })
 
   it('drops flags sync cannot honor and reports them', () => {
     expect(migrateScript('skills-npm -f --cwd packages/app --source node_modules --cleanup')).toEqual({
-      script: 'skills experimental_sync -y',
+      script: 'skills sync -y',
       dropped: ['-f', '--cwd packages/app', '--source node_modules'],
     })
   })
@@ -38,19 +38,19 @@ describe('migrateCatalog', () => {
   it('renames the entry in a named catalog, keeping comments', () => {
     const source = 'catalogs:\n  agentic:\n    # skills\n    \'@antfu/skills\': ^0.1.0\n    skills-npm: ^4.0.0\n  cli:\n    eslint: ^10.0.0\n'
     expect(migrateCatalog(source, 'agentic'))
-      .toBe('catalogs:\n  agentic:\n    # skills\n    \'@antfu/skills\': ^0.1.0\n    skills: ^1.7.2\n  cli:\n    eslint: ^10.0.0\n')
+      .toBe('catalogs:\n  agentic:\n    # skills\n    \'@antfu/skills\': ^0.1.0\n    skills: ^1.10.0\n  cli:\n    eslint: ^10.0.0\n')
   })
 
   it('handles the default catalog', () => {
-    expect(migrateCatalog('catalog:\n  skills-npm: ^4.0.0\n', 'default')).toBe('catalog:\n  skills: ^1.7.2\n')
+    expect(migrateCatalog('catalog:\n  skills-npm: ^4.0.0\n', 'default')).toBe('catalog:\n  skills: ^1.10.0\n')
   })
 
   it('drops the entry when the catalog already has skills', () => {
-    expect(migrateCatalog('catalog:\n  skills: ^1.7.2\n  skills-npm: ^4.0.0\n', 'default')).toBe('catalog:\n  skills: ^1.7.2\n')
+    expect(migrateCatalog('catalog:\n  skills: ^1.10.0\n  skills-npm: ^4.0.0\n', 'default')).toBe('catalog:\n  skills: ^1.10.0\n')
   })
 
   it('returns undefined when the catalog has no skills-npm', () => {
-    expect(migrateCatalog('catalogs:\n  agentic:\n    skills: ^1.7.2\n', 'agentic')).toBeUndefined()
+    expect(migrateCatalog('catalogs:\n  agentic:\n    skills: ^1.10.0\n', 'agentic')).toBeUndefined()
   })
 })
 
@@ -81,9 +81,9 @@ describe('migrateProject', () => {
     const result = await migrateProject(options())
 
     const pkg = JSON.parse(await readFile(join(cwd, 'package.json'), 'utf-8'))
-    expect(pkg.scripts.prepare).toBe('simple-git-hooks && skills experimental_sync -y')
+    expect(pkg.scripts.prepare).toBe('simple-git-hooks && skills sync -y')
     expect(Object.entries(pkg.devDependencies)).toEqual([['bumpp', '^1.0.0'], ['skills', 'catalog:agentic'], ['tsx', '^4.0.0']])
-    expect(await readFile(join(cwd, 'pnpm-workspace.yaml'), 'utf-8')).toBe('catalogs:\n  agentic:\n    skills: ^1.7.2\n')
+    expect(await readFile(join(cwd, 'pnpm-workspace.yaml'), 'utf-8')).toBe('catalogs:\n  agentic:\n    skills: ^1.10.0\n')
     expect(existsSync(join(cwd, 'skills-npm-lock.json'))).toBe(false)
     expect(result.configFiles).toEqual(['skills-npm.config.ts'])
   })
@@ -94,7 +94,7 @@ describe('migrateProject', () => {
     await migrateProject(options())
 
     const pkg = JSON.parse(await readFile(join(cwd, 'package.json'), 'utf-8'))
-    expect(pkg.devDependencies).toEqual({ skills: '^1.7.2' })
+    expect(pkg.devDependencies).toEqual({ skills: '^1.10.0' })
   })
 
   it('changes nothing in dry-run mode', async () => {
@@ -104,7 +104,7 @@ describe('migrateProject', () => {
 
     const result = await migrateProject(options(true))
 
-    expect(result.scripts).toEqual([{ name: 'prepare', before: 'skills-npm', after: 'skills experimental_sync -y' }])
+    expect(result.scripts).toEqual([{ name: 'prepare', before: 'skills-npm', after: 'skills sync -y' }])
     expect(result.lockRemoved).toBe(true)
     expect(await readFile(join(cwd, 'package.json'), 'utf-8')).toBe(pkg)
     expect(existsSync(join(cwd, 'skills-npm-lock.json'))).toBe(true)

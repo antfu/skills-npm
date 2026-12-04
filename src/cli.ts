@@ -21,7 +21,7 @@ import { isCI, isTTY, LEGACY_GITIGNORE_PATTERNS } from './constants'
 import { readSkillsFieldRequests, resolveNpmRequests } from './field'
 import { readSkillsLock, readVercelLockNames, SKILLS_NPM_LOCK_FILE, writeSkillsLock } from './lock'
 import { migrateProject } from './migrate'
-import { printCleanupResults, printDryRun, printInvalidSkills, printLogo, printMigrateResults, printOutro, printRemotePlan, printSetupResults, printSkills, printSkippedRemote, printSkippedSkills, printSymlinkResults } from './printer'
+import { printCleanupResults, printDeprecationWarning, printDryRun, printInvalidSkills, printLogo, printMigrateResults, printOutro, printRemotePlan, printSetupResults, printSkills, printSkippedRemote, printSkippedSkills, printSymlinkResults } from './printer'
 import { installRemote, planRemote, removeRemote, runSkillsCli } from './remote'
 import { resolveConflicts } from './resolve'
 import { scanNodeModules } from './scan'
@@ -43,7 +43,7 @@ function isCliEntrypoint(): boolean {
   }
 }
 
-// Flag spellings follow `skills experimental_sync` so the same invocation works with both CLIs.
+// Flag spellings follow `skills sync` so the same invocation works with both CLIs.
 function withSyncOptions(command: Command): Command {
   return command
     .option('--cwd <cwd>', 'Current working directory')
@@ -60,23 +60,25 @@ function withSyncOptions(command: Command): Command {
 }
 
 try {
-  withSyncOptions(cli.command('', 'CLI to install agents skills that shipped with your installed npm packages'))
+  withSyncOptions(cli.command('', '[DEPRECATED] Use `skills sync` from the `skills` CLI instead'))
     .action(async (options: Partial<CommandOptions>) => {
       if (isTTY) {
         printLogo()
         p.intro(`${c.inverse(`${name}@${version}`)}`)
       }
+      printDeprecationWarning()
 
       const config = await resolveConfig(options)
       await run(() => runSync(config))
     })
 
-  withSyncOptions(cli.command('setup', 'Set up skills-npm in this project (prepare script + first sync)'))
+  withSyncOptions(cli.command('setup', '[DEPRECATED] Set up skills-npm in this project (use `skills sync` instead)'))
     .action(async (options: Partial<CommandOptions>) => {
       if (isTTY) {
         printLogo()
         p.intro(`${c.inverse(`${name}@${version}`)}`)
       }
+      printDeprecationWarning()
 
       const config = await resolveConfig(options)
       await run(async () => {
@@ -86,7 +88,7 @@ try {
       })
     })
 
-  cli.command('migrate', 'Migrate this project from skills-npm to `skills experimental_sync`')
+  cli.command('migrate', 'Migrate this project from skills-npm to `skills sync`')
     .option('--cwd <cwd>', 'Current working directory')
     .option('--dry-run', 'Show what would be done without making changes')
     .action(async (options: Partial<CommandOptions>) => {

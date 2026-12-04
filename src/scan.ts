@@ -166,7 +166,7 @@ export async function scanCurrentNodeModules(cwd: string, source: ScanOptions['s
 }
 
 /**
- * Where a package may ship skills, mirroring `skills experimental_sync`: a
+ * Where a package may ship skills, mirroring `skills sync`: a
  * single-skill package has `SKILL.md` at its root; otherwise each skill is a
  * subdirectory of one of these folders. A skill name seen in an earlier folder
  * wins over the same name in a later one (source vs. built copies).

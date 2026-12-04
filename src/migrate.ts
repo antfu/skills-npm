@@ -9,9 +9,9 @@ import { SKILLS_NPM_LOCK_FILE } from './lock'
 import { readPackageJson } from './package-json'
 import { searchForWorkspaceRoot } from './utils/index'
 
-const SYNC_COMMAND = 'skills experimental_sync'
-// First release whose sync honors the `skills` field
-const SKILLS_RANGE = '^1.7.2'
+const SYNC_COMMAND = 'skills sync'
+// First release where `skills sync` graduated from `experimental_sync`
+const SKILLS_RANGE = '^1.10.0'
 
 const WHITESPACE_RE = /\s+/
 
@@ -28,7 +28,7 @@ const LIST_FLAGS: Record<string, string> = {
 const UNSUPPORTED_VALUE_FLAGS = new Set(['--cwd', '-s', '--source'])
 
 /**
- * Translate skills-npm sync arguments into `skills experimental_sync` ones.
+ * Translate skills-npm sync arguments into `skills sync` ones.
  * `-y` is always added: sync prompts by default, which would block `prepare`.
  */
 export function translateArgs(args: string[]): { args: string[], dropped: string[] } {
@@ -114,7 +114,7 @@ export function migrateCatalog(source: string, catalog: string): string | undefi
 }
 
 /**
- * Move a project from skills-npm to `skills experimental_sync`. The caller
+ * Move a project from skills-npm to `skills sync`. The caller
  * reinstalls afterwards, which fetches `skills` and runs the new `prepare`.
  */
 export async function migrateProject(options: ResolvedOptions): Promise<MigrateResult> {

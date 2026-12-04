@@ -490,11 +490,11 @@ export interface MigrateResult {
   catalog?: string
   lockRemoved: boolean
   /**
-   * Script flags dropped because `skills experimental_sync` has no equivalent
+   * Script flags dropped because `skills sync` has no equivalent
    */
   droppedFlags: string[]
   /**
-   * skills-npm config files, which `skills experimental_sync` does not read
+   * skills-npm config files, which `skills sync` does not read
    */
   configFiles: string[]
 }
